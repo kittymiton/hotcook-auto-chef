@@ -25,7 +25,7 @@ import { useCallback, useRef, useState } from 'react';
 import { mutate } from 'swr';
 
 export default function TalkRoomIdPage() {
-  const [content, setContent] = useState<string>('');
+  const [content, setContent] = useState('');
   const [isInputFocused, setIsInputFocused] = useState(false);
   const inputRef = useRef<HTMLDivElement>(null);
 
