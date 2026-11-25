@@ -7,10 +7,11 @@ import Link from 'next/link';
 type Variant = keyof typeof buttonStyles;
 type Props = {
   variant: Variant;
-  className?: string;
+  className?: string; // 外部からの追加クラス
   onClick?: () => void;
   href?: string;
   ariaLabel?: string;
+  type?: 'button' | 'submit';
   children: React.ReactNode;
 };
 
@@ -45,10 +46,13 @@ const actionBase = {
   text: 'text-white',
 };
 
+// ボタンの形と色のセット
+// スタイルの再利用・変更を容易にするため、背景・形状・文字・影などを役割別に管理する
 const buttonStyles = {
   'header-signup': {
     ...beigeBase,
     ...headerBase,
+    // 影の色（CSS変数）
     shadow: createShadow('hard', {
       base: primitives.black,
       highlight: primitives.black,
@@ -169,33 +173,43 @@ export const Button = ({
   href,
   children,
   ariaLabel,
+  type = 'button', // 意図しないフォーム送信を防ぐため、デフォルトはbutton
 }: Props) => {
+  // variantに対応するbuttonStylesを取得
   const config = buttonStyles[variant];
 
   const shadowOnlyOnHover =
     'shadowOnlyOnHover' in config && config.shadowOnlyOnHover;
-  const shadowClass = shadowOnlyOnHover ? 'shadow-none' : config.shadow?.type;
 
-  const combinedClass = cn(
+  // 影の形・色の組み合わせによるTailwind定義の肥大化を防ぐため、影形と影色を分離して管理する
+  // 影の形が同じで色だけ異なる場合に、影のクラスを新しく定義せず再利用できる
+  // variantから取得した影形・深さ・ぼかしをclassNameで適用
+  const shadowClassName = shadowOnlyOnHover
+    ? 'shadow-none'
+    : config.shadow?.type;
+  // variantから取得した影色をCSS変数としてstyleで適用
+  const shadowStyle = {
+    ...(config.shadow?.vars ?? {}),
+  };
+
+  // スタイル結合
+  const combinedClassName = cn(
     baseClassName,
     config.background,
     config.shape,
     config.text,
     config.hover,
-    shadowClass,
-    className
+    shadowClassName,
+    className // 外部から受け取った追加スタイル
   );
 
-  const shadowStyle = {
-    ...(config.shadow?.vars ?? {}),
-  };
-
-  // ボタン様式見た目を持つ操作パーツ用。中身をLink or buttonとして扱う。表示だけの場合は含めない。
+  // ボタン様式見た目を持つ操作パーツ用 中身をLink or buttonとして扱う
+  // 表示だけでクリック操作できない場合は含めない
   if (href) {
     return (
       <Link
         href={href}
-        className={combinedClass}
+        className={combinedClassName}
         style={shadowStyle}
         aria-label={ariaLabel}
       >
@@ -206,8 +220,8 @@ export const Button = ({
 
   return (
     <button
-      type="button"
-      className={combinedClass}
+      type={type}
+      className={combinedClassName}
       style={shadowStyle}
       onClick={onClick}
       aria-label={ariaLabel}

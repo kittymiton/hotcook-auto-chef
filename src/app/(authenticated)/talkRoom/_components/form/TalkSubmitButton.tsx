@@ -12,5 +12,6 @@ export const TalkSubmitButton = ({ sending, disabled }: Props) => {
     >
       {sending ? '送信中' : '送信'}
     </button>
+    // TODO: button使用箇所は共通Buttonを使用してUIを統一する（他箇所も）
   );
 };
