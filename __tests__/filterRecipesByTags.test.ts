@@ -1,6 +1,6 @@
-import { filterRecipesByTag } from '@authenticated/recipes/utils/filterRecipesByTag';
+import { filterRecipesByTags } from '@authenticated/recipes/utils/filterRecipesByTags';
 
-describe('filterRecipesByTag', () => {
+describe('filterRecipesByTags', () => {
   const recipes = [
     {
       id: 4,
@@ -35,39 +35,38 @@ describe('filterRecipesByTag', () => {
   ];
 
   it('タグに完全一致するレシピを全件返す', () => {
-    const tag = 'チンゲンサイ';
+    const tags = ['チンゲンサイ'];
 
-    const result = filterRecipesByTag(recipes, tag);
+    const result = filterRecipesByTags(recipes, tags);
     expect(result).toEqual([recipes[0], recipes[1]]);
+  });
+
+  it('指定タグ全てを持つレシピだけを全件返す', () => {
+    const tags = ['チンゲンサイ', 'きのこ'];
+
+    const result = filterRecipesByTags(recipes, tags);
+    expect(result).toEqual([recipes[1]]);
   });
 
   it('タグが未指定の場合、レシピを全件返す', () => {
     // URLにtagパラメータがない場合
-    const tag = null;
+    const tags: string[] = [];
 
-    const result = filterRecipesByTag(recipes, tag);
-    expect(result).toEqual(recipes);
-  });
-
-  it('タグが空文字の場合、レシピを全件返す', () => {
-    // URLにtagパラメータはあるが、検索条件が空の場合
-    const tag = '';
-
-    const result = filterRecipesByTag(recipes, tag);
+    const result = filterRecipesByTags(recipes, tags);
     expect(result).toEqual(recipes);
   });
 
   it('タグに一致するレシピがない場合、空配列を返す', () => {
-    const tag = '存在しないタグ';
+    const tags = ['存在しないタグ'];
 
-    const result = filterRecipesByTag(recipes, tag);
+    const result = filterRecipesByTags(recipes, tags);
     expect(result).toEqual([]);
   });
 
   it('タグが部分一致するだけの場合、空配列を返す', () => {
-    const tag = 'チンゲン';
+    const tags = ['チンゲン'];
 
-    const result = filterRecipesByTag(recipes, tag);
+    const result = filterRecipesByTags(recipes, tags);
     expect(result).toEqual([]);
   });
 });
