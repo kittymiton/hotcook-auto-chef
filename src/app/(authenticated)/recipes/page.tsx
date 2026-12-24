@@ -182,7 +182,7 @@ export default function RecipesPage() {
             isRecipesLoading={isRecipesLoading}
           />
 
-          {(selectedTags.length > 0 || selectedQuery) && (
+          {(selectedTags.length > 0 || selectedQuery.length > 0) && (
             <ul className="mb-4 flex flex-wrap gap-2">
               {selectedTags.map((tag) => (
                 <li key={tag}>
@@ -211,12 +211,14 @@ export default function RecipesPage() {
           )}
 
           {searchedRecipes &&
-            (selectedTags.length > 0 || selectedQuery) &&
-            (searchedRecipes.length > 0 ? (
+            // 検索時だけ件数を表示する
+            (selectedTags.length > 0 || selectedQuery.length > 0) && (
               <h2 className="mb-4">検索結果：{searchedRecipes.length}件</h2>
-            ) : (
-              <p className="mb-4">該当のレシピがありません</p>
-            ))}
+            )}
+
+          {searchedRecipes && searchedRecipes.length === 0 && (
+            <p className="mb-4">該当のレシピがありません</p>
+          )}
 
           {searchedRecipes && <RecipeList recipes={searchedRecipes} />}
 
