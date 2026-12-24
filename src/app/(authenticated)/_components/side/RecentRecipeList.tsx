@@ -3,13 +3,9 @@ import { Button } from '../../../../components/ui/Button';
 
 type Props = {
   recipes: RecipeBaseList;
-  showAllRecipesButton?: boolean;
 };
 
-export const RecentRecipeList = ({
-  recipes,
-  showAllRecipesButton = true,
-}: Props) => {
+export const RecentRecipeList = ({ recipes }: Props) => {
   return (
     <div className="mb-8 flex flex-col gap-4">
       <ul className="flex flex-col gap-2">
@@ -21,11 +17,9 @@ export const RecentRecipeList = ({
           </li>
         ))}
       </ul>
-      {showAllRecipesButton && (
-        <Button href="/recipes" variant="side-all-recipe">
-          <span>すべてのレシピを見る</span>
-        </Button>
-      )}
+      <Button href="/recipes" variant="side-all-recipe">
+        <span>すべてのレシピを見る</span>
+      </Button>
     </div>
   );
 };

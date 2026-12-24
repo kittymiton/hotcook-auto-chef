@@ -36,8 +36,6 @@ export default function RecipeDetailPage() {
 
   const recipeId = parsedParams.data;
 
-  const recipeListUrl = `/api/recipes?take=5`;
-
   // レシピ詳細
   const {
     data: recipe,
@@ -69,6 +67,12 @@ export default function RecipeDetailPage() {
 
   const talkRoomId = recipe && recipe.talkRoomId;
 
+  const getSingleTagSearchUrl = (tag: string) => {
+    const params = new URLSearchParams();
+    params.set('tag', tag);
+    return params.toString();
+  };
+
   const renderSideNav = () => {
     if (isRecipesLoading && !recipes) {
       return <Loading />;
@@ -83,11 +87,8 @@ export default function RecipeDetailPage() {
 
     return (
       <SideNav>
-        <RecentRecipeList
-          recipes={recentRecipes}
-          showAllRecipesButton={false}
-        />
-        <TagList tags={displayTags} />
+        <RecentRecipeList recipes={recentRecipes} />
+        <TagList tags={displayTags} getTagUrl={getSingleTagSearchUrl} />
       </SideNav>
     );
   };
@@ -96,7 +97,7 @@ export default function RecipeDetailPage() {
     <div className="flex h-[calc(100vh-55px)] gap-8">
       <SideArea>{renderSideNav()}</SideArea>
       <main className="min-h-0 flex-1 overflow-y-auto px-8 lg:pl-0 lg:pr-8">
-        {/* // TODO: MainArea共通化時にscroll/padding差分をどう持たせるか整理 */}
+        {/* TODO: MainArea共通化時にscroll/padding差分をどう持たせるか整理 */}
         <RecipeDataState
           recipe={recipe}
           recipeError={recipeError}
@@ -105,6 +106,7 @@ export default function RecipeDetailPage() {
         />
 
         {recipe && <RecipeItem recipe={recipe} />}
+
         {talkRoomId && (
           <div className="mt-6">
             <Button href={`/talkRoom/${talkRoomId}`} variant="action-primary">

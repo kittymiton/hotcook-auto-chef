@@ -1,3 +1,4 @@
+// 入力文字列の整形
 export function sanitize(userInput: string): string {
   return userInput
     .replace(/[ \t　]+/g, ' ') // スペースの集約
@@ -7,6 +8,7 @@ export function sanitize(userInput: string): string {
     .trim();
 }
 
+// 入力に有効な文字が含まれるか判定
 export function substantial(userInput: string): boolean {
   const core = userInput
     .replace(/[^\p{L}\p{N}]/gu, '') // 記号消去

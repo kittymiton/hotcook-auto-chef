@@ -13,7 +13,7 @@ export const RecipeList = ({ recipes }: Props) => {
   return (
     <ul className="space-y-4">
       {recipes.map((recipe) => (
-        <li key={recipe.id}>
+        <li key={recipe.id} data-testid="recipe-card">
           <Link href={`/recipes/${recipe.id}`}>
             <Surface variant="recipe-list-item">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
