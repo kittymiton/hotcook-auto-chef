@@ -16,6 +16,14 @@ import { RecipeSearch } from '@authenticated/recipes/components/RecipeSearch';
 import { filterRecipesByQuery } from '@authenticated/recipes/utils/filterRecipesByQuery';
 import { filterRecipesByTags } from '@authenticated/recipes/utils/filterRecipesByTags';
 import { getRecentRecipeTags } from '@authenticated/recipes/utils/getRecentRecipeTags';
+import {
+  addSearchQuery,
+  addSearchTag,
+  normalizeSearchQuery,
+  normalizeSearchTags,
+  removeSearchQuery,
+  removeSearchTag,
+} from '@authenticated/recipes/utils/recipeSearchParams';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
@@ -39,11 +47,13 @@ export default function RecipesPage() {
     isLoading: isUserRoomLoading, // 取得中でも本線UIは止めない
   } = useAuthedSWR('/api/userRoom', userRoomSchema);
 
-  // 現在のURLから検索条件を取得（読み取り専用）
-  const selected = useSearchParams();
-  const selectedTags = selected.getAll('tag').filter((tag) => tag.trim());
-  const selectedQuery =
-    selected.get('q')?.trim().split(/\s+/).filter(Boolean) ?? [];
+  // 現在のURLパラメータを取得（読み取り専用）
+  const searchParams = useSearchParams();
+  const currentParams = searchParams.toString();
+
+  // 検索条件を取得・正規化
+  const selectedTags = normalizeSearchTags(searchParams.getAll('tag'));
+  const selectedQuery = normalizeSearchQuery(searchParams.get('q') ?? '');
 
   if (recipesError) {
     const code = recipesError;
@@ -75,63 +85,32 @@ export default function RecipesPage() {
 
   // 2回目結果をさらに絞り込み、tagとqのANDで一致するレシピを残す
   const searchedRecipes =
-    tagMatchedRecipes &&
-    filterRecipesByQuery(tagMatchedRecipes, selectedQuery ?? '');
+    tagMatchedRecipes && filterRecipesByQuery(tagMatchedRecipes, selectedQuery);
 
   // リンク先URLを作成
-  const getSearchTagUrl = (tag: string) => {
-    const params = new URLSearchParams(selected.toString());
-    // 同じタグがクリックされた場合、確定済み検索条件に重複追加させない
-    if (!selectedTags.includes(tag)) {
-      params.append('tag', tag);
-    }
-    return params.toString();
-  };
+  const getSearchTagUrl = (tag: string) => addSearchTag(currentParams, tag);
 
-  // 検索バー入力を条件として確定
+  // 検索バーの入力を検索条件に追加
   const handleSearchSubmit = () => {
-    const params = new URLSearchParams(selected.toString());
-    // 入力あたらしいq
-    const inputQuery = search.split(/\s+/);
-
-    const queryArray = [...selectedQuery, ...inputQuery];
-    const uniqueQuery = [...new Set(queryArray)].join(' ');
-
-    if (uniqueQuery) {
-      params.set('q', uniqueQuery);
-    } else {
-      // 空文字で?q=が残るためqキー自体を削除し、検索自体を解除する
-      params.delete('q');
-    }
-
-    router.push(`/recipes?${params.toString()}`);
+    const nextParams = addSearchQuery(currentParams, search);
+    router.push(nextParams ? `/recipes?${nextParams}` : '/recipes');
   };
 
   // tag個別削除
   const handleSearchTagRemove = (removeTag: string) => {
-    const params = new URLSearchParams(selected.toString());
-    params.delete('tag', removeTag);
-    router.push(`/recipes?${params.toString()}`);
+    const nextParams = removeSearchTag(currentParams, removeTag);
+    router.push(nextParams ? `/recipes?${nextParams}` : '/recipes');
   };
 
   // 自由入力個別削除
   const handleSearchQueryRemove = (removeWord: string) => {
-    const params = new URLSearchParams(selected.toString());
-    const currentSearchQuery = params.get('q');
-
-    const remainingSearchQuery = currentSearchQuery
-      ?.split(/\s+/)
-      .filter((searchWord) => searchWord !== removeWord)
-      .join(' ');
-
-    if (remainingSearchQuery) {
-      params.set('q', remainingSearchQuery);
-    } else {
-      params.delete('q');
-    }
-
-    setSearch(remainingSearchQuery ?? '');
-    router.push(`/recipes?${params.toString()}`);
+    const { nextParams, remainingQuery } = removeSearchQuery(
+      currentParams,
+      removeWord
+    );
+    // 検索バーの入力文字列を更新
+    setSearch(remainingQuery);
+    router.push(nextParams ? `/recipes?${nextParams}` : '/recipes');
   };
 
   // 全件クリア
