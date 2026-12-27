@@ -17,9 +17,10 @@ export const TagList = ({ tags, getTagUrl }: Props) => {
             <Button
               href={`/recipes/?${getTagUrl(tag)}`}
               variant="side-recipe-item"
-              className="w-fit"
+              className="w-fit before:mr-1 before:content-['#']"
+              ariaLabel={`タグ ${tag}で検索`}
             >
-              <span># {tag}</span>
+              <span>{tag}</span>
             </Button>
           </li>
         ))}

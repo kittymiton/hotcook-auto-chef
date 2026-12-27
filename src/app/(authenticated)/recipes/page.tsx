@@ -169,11 +169,12 @@ export default function RecipesPage() {
               {selectedTags.map((tag) => (
                 <li key={tag}>
                   <Button
-                    variant="side-recipe-item"
+                    variant="search-chip"
+                    className="before:mr-1 before:content-['#']"
                     onClick={() => handleSearchTagRemove(tag)}
+                    ariaLabel={`タグ ${tag}を削除`}
                   >
-                    # {tag}
-                    <span>×</span>
+                    {tag}
                   </Button>
                 </li>
               ))}
@@ -181,11 +182,11 @@ export default function RecipesPage() {
               {selectedQuery.map((word, index) => (
                 <li key={index}>
                   <Button
-                    variant="side-recipe-item"
+                    variant="search-chip"
                     onClick={() => handleSearchQueryRemove(word)}
+                    ariaLabel={`検索語 ${word}を削除`}
                   >
                     {word}
-                    <span>×</span>
                   </Button>
                 </li>
               ))}

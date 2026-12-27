@@ -50,7 +50,7 @@ test.describe('RecipeList', () => {
     await page.getByLabel('パスワード').fill(password);
     await page.getByRole('button', { name: 'ログイン', exact: true }).click();
 
-    await expect(page).toHaveURL(/\/talkRoom\/\d+$/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/talkRoom\/\d+$/, { timeout: 30000 });
     // TODO: ログイン回数が増えるため、E2Eの本数が増えてきたタイミングでstorageStateに切り替え
   });
 

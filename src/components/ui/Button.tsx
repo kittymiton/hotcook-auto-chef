@@ -137,6 +137,17 @@ const buttonStyles = {
     shadowOnlyOnHover: true, // 通常時は影なし、hover時のみ影を出す
   },
 
+  'search-chip': {
+    ...beigeBase,
+    hover: 'hover:bg-none hover:bg-beige-cement',
+    shape:
+      "relative justify-start w-full min-h-[40px] text-[14px] leading-[1.2] py-3 pl-4 pr-6 after:content-['×'] after:absolute after:top-0 after:right-0",
+    shadow: createShadow('hard', {
+      base: primitives.black,
+      highlight: primitives.black,
+    }),
+  },
+
   'action-navigation': {
     ...actionBase,
     background: 'bg-gray-solid',
