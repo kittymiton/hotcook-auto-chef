@@ -17,15 +17,15 @@ import { filterRecipesByQuery } from '@authenticated/recipes/utils/filterRecipes
 import { filterRecipesByTags } from '@authenticated/recipes/utils/filterRecipesByTags';
 import { getRecentRecipeTags } from '@authenticated/recipes/utils/getRecentRecipeTags';
 import {
-  addSearchQuery,
   addSearchTag,
   normalizeSearchQuery,
   normalizeSearchTags,
   removeSearchQuery,
   removeSearchTag,
+  updateSearchQuery,
 } from '@authenticated/recipes/utils/recipeSearchParams';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Icon } from '../../../components/ui/Icon';
 import { IconWrapper } from '../../../components/ui/IconWrapper';
@@ -50,6 +50,12 @@ export default function RecipesPage() {
   // 現在のURLパラメータを取得（読み取り専用）
   const searchParams = useSearchParams();
   const currentParams = searchParams.toString();
+
+  const rawQuery = searchParams.get('q') ?? '';
+
+  useEffect(() => {
+    setSearch(rawQuery);
+  }, [rawQuery]);
 
   // 検索条件を取得・正規化
   const selectedTags = normalizeSearchTags(searchParams.getAll('tag'));
@@ -92,7 +98,9 @@ export default function RecipesPage() {
 
   // 検索バーの入力を検索条件に追加
   const handleSearchSubmit = () => {
-    const nextParams = addSearchQuery(currentParams, search);
+    const nextParams = updateSearchQuery(currentParams, search);
+    const params = new URLSearchParams(nextParams);
+    setSearch(params.get('q') ?? '');
     router.push(nextParams ? `/recipes?${nextParams}` : '/recipes');
   };
 
@@ -104,12 +112,7 @@ export default function RecipesPage() {
 
   // 自由入力個別削除
   const handleSearchQueryRemove = (removeWord: string) => {
-    const { nextParams, remainingQuery } = removeSearchQuery(
-      currentParams,
-      removeWord
-    );
-    // 検索バーの入力文字列を更新
-    setSearch(remainingQuery);
+    const nextParams = removeSearchQuery(currentParams, removeWord);
     router.push(nextParams ? `/recipes?${nextParams}` : '/recipes');
   };
 

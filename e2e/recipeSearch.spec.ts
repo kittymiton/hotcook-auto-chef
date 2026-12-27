@@ -87,6 +87,36 @@ test.describe('RecipeList', () => {
     await expect(searchPage.noResultsMessage).toBeVisible();
   });
 
+  test('検索条件の上書きとURLから検索バーへの同期ができる', async ({
+    page,
+  }) => {
+    // URLに直接アクセス
+    await searchPage.goto('/recipes?q=豆');
+    await expect(searchPage.searchInput).toHaveValue('豆');
+    await expect(searchPage.keywordChip('豆')).toBeVisible();
+    await expect(searchPage.resultCount(3)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(3);
+
+    // 検索バーから検索条件を上書き
+    await searchPage.searchByKeyword('牛肉');
+    await expect(page).toHaveURL('/recipes?q=牛肉');
+    await expect(searchPage.searchInput).toHaveValue('牛肉');
+    await expect(searchPage.keywordChip('豆')).not.toBeVisible();
+    await expect(searchPage.keywordChip('牛肉')).toBeVisible();
+    await expect(searchPage.resultCount(1)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(1);
+    await expect(searchPage.recipeTitle('焼き豆腐のすき焼き風')).toBeVisible();
+
+    // ブラウザ操作で以前の検索条件を復元
+    await page.goBack();
+    await expect(page).toHaveURL('/recipes?q=豆');
+    await expect(searchPage.searchInput).toHaveValue('豆');
+    await expect(searchPage.keywordChip('牛肉')).not.toBeVisible();
+    await expect(searchPage.keywordChip('豆')).toBeVisible();
+    await expect(searchPage.resultCount(3)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(3);
+  });
+
   test('検索語を個別削除すると検索条件と検索結果および入力欄が更新される', async ({
     page,
   }) => {

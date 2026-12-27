@@ -37,23 +37,20 @@ export const removeSearchQuery = (
   } else {
     params.delete('q');
   }
-  return {
-    nextParams: params.toString(),
-    remainingQuery,
-  };
+  return params.toString();
 };
 
-export const addSearchQuery = (currentParams: string, searchQuery: string) => {
+export const updateSearchQuery = (
+  currentParams: string,
+  searchQuery: string
+) => {
   const params = new URLSearchParams(currentParams);
-  const selectedQuery = normalizeSearchQuery(params.get('q') ?? '');
-  // 入力あたらしいq
   const inputQuery = normalizeSearchQuery(searchQuery);
-  const queryArray = [...selectedQuery, ...inputQuery];
-  const uniqueQuery = [...new Set(queryArray)].join(' ');
-
-  if (uniqueQuery) {
-    params.set('q', uniqueQuery);
+  const nextQuery = [...new Set(inputQuery)].join(' ');
+  if (nextQuery) {
+    params.set('q', nextQuery);
   } else {
+    // 空入力の場合
     params.delete('q');
   }
   return params.toString();
