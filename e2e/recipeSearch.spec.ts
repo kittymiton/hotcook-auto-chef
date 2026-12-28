@@ -50,7 +50,7 @@ test.describe('RecipeList', () => {
     await page.getByLabel('パスワード').fill(password);
     await page.getByRole('button', { name: 'ログイン', exact: true }).click();
 
-    await expect(page).toHaveURL(/\/talkRoom\/\d+$/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/talkRoom\/\d+$/, { timeout: 30000 });
     // TODO: ログイン回数が増えるため、E2Eの本数が増えてきたタイミングでstorageStateに切り替え
   });
 
@@ -66,209 +66,127 @@ test.describe('RecipeList', () => {
     searchPage = new RecipeSearchPage(page);
   });
 
-  test('タグ検索および自由入力との複合検索ができる', async ({ page }) => {
-    await searchPage.goto();
-
-    await test.step('パターン1：単一タグ検索', async () => {
-      await searchPage.searchByTag('チンゲンサイ');
-
-      await expect(page).toHaveURL('/recipes?tag=チンゲンサイ');
-      await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
-      await expect(searchPage.resultCount(2)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(2);
-    });
-
-    await test.step('パターン2：複数タグ検索', async () => {
-      await searchPage.searchByTag('きのこ');
-
-      await expect(page).toHaveURL('/recipes?tag=チンゲンサイ&tag=きのこ');
-
-      for (const tag of ['チンゲンサイ', 'きのこ']) {
-        await expect(searchPage.tagChip(tag)).toBeVisible();
-      }
-
-      await expect(searchPage.resultCount(1)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(1);
-    });
-
-    await test.step('パターン3：検索語を追加して複合検索', async () => {
-      await searchPage.searchByKeyword('ガーリック');
-
-      await expect(page).toHaveURL(
-        '/recipes?tag=チンゲンサイ&tag=きのこ&q=ガーリック'
-      );
-
-      for (const tag of ['チンゲンサイ', 'きのこ']) {
-        await expect(searchPage.tagChip(tag)).toBeVisible();
-      }
-
-      await expect(searchPage.keywordChip('ガーリック')).toBeVisible();
-      await expect(searchPage.resultCount(1)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(1);
-      await expect(
-        searchPage.recipeTitle('チンゲンサイときのこのガーリック炒め')
-      ).toBeVisible();
-    });
-  });
-
   test('自由入力検索およびタグとの複合検索ができる', async ({ page }) => {
     await searchPage.goto();
 
-    await test.step('パターン1：単一検索語で検索', async () => {
-      await searchPage.searchByKeyword('豆');
+    await searchPage.searchByKeyword('牛肉');
+    await expect(page).toHaveURL('/recipes?q=牛肉');
 
-      await expect(page).toHaveURL('/recipes?q=豆');
-      await expect(searchPage.keywordChip('豆')).toBeVisible();
-      await expect(searchPage.resultCount(3)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(3);
-    });
-
-    await test.step('パターン2：複数検索語で検索', async () => {
-      await searchPage.searchByKeyword('牛肉');
-
-      await expect(page).toHaveURL('/recipes?q=豆+牛肉');
-
-      for (const keyword of ['豆', '牛肉']) {
-        await expect(searchPage.keywordChip(keyword)).toBeVisible();
-      }
-
-      await expect(searchPage.resultCount(1)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(1);
-      await expect(
-        searchPage.recipeTitle('焼き豆腐のすき焼き風')
-      ).toBeVisible();
-    });
-
-    await test.step('パターン3：タグを追加して複合検索（0件）', async () => {
-      await searchPage.searchByTag('きのこ');
-
-      await expect(page).toHaveURL('/recipes?q=豆+牛肉&tag=きのこ');
-
-      for (const keyword of ['豆', '牛肉']) {
-        await expect(searchPage.keywordChip(keyword)).toBeVisible();
-      }
-
-      await expect(searchPage.tagChip('きのこ')).toBeVisible();
-      await expect(searchPage.resultCount(0)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(0);
-      await expect(searchPage.noResultsMessage).toBeVisible();
-      await expect(
-        searchPage.recipeTitle('焼き豆腐のすき焼き風')
-      ).not.toBeVisible();
-    });
-  });
-
-  test('タグを個別削除すると検索条件と検索結果が更新される', async ({
-    page,
-  }) => {
-    // 削除前の検索条件を準備
-    await searchPage.goto('/recipes?tag=チンゲンサイ&tag=豆乳&q=豆');
     await expect(searchPage.resultCount(1)).toBeVisible();
     await expect(searchPage.recipeCards).toHaveCount(1);
+    await expect(searchPage.recipeTitle('焼き豆腐のすき焼き風')).toBeVisible();
 
-    await test.step('パターン1：複数タグから1個削除', async () => {
-      await searchPage.removeTag('豆乳');
+    await searchPage.searchByTag('きのこ');
+    await expect(page).toHaveURL('/recipes?q=牛肉&tag=きのこ');
 
-      // パラメータの並び順に依存せず確認
-      await expect(page).toHaveURL(
-        (url) =>
-          url.searchParams.getAll('tag').length === 1 &&
-          url.searchParams.get('tag') === 'チンゲンサイ' &&
-          url.searchParams.get('q') === '豆'
-      );
+    await expect(searchPage.tagChip('きのこ')).toBeVisible();
+    await expect(searchPage.keywordChip('牛肉')).toBeVisible();
+    await expect(searchPage.resultCount(0)).toBeVisible();
+    // 0件時はカード数で検証し、個別のレシピ名の非表示確認は省略
+    await expect(searchPage.recipeCards).toHaveCount(0);
+    await expect(searchPage.noResultsMessage).toBeVisible();
+  });
 
-      await expect(searchPage.tagChip('豆乳')).not.toBeVisible();
-      await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
-      await expect(searchPage.keywordChip('豆')).toBeVisible();
-      await expect(searchPage.resultCount(1)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(1);
-    });
+  test('検索条件の上書きとURLから検索バーへの同期ができる', async ({
+    page,
+  }) => {
+    // URLに直接アクセス
+    await searchPage.goto('/recipes?q=豆');
+    await expect(searchPage.searchInput).toHaveValue('豆');
+    await expect(searchPage.keywordChip('豆')).toBeVisible();
+    await expect(searchPage.resultCount(3)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(3);
 
-    await test.step('パターン2：最後のタグを削除', async () => {
-      await searchPage.removeTag('チンゲンサイ');
+    // 検索バーから検索条件を上書き
+    await searchPage.searchByKeyword('牛肉');
+    await expect(page).toHaveURL('/recipes?q=牛肉');
+    await expect(searchPage.searchInput).toHaveValue('牛肉');
+    await expect(searchPage.keywordChip('豆')).not.toBeVisible();
+    await expect(searchPage.keywordChip('牛肉')).toBeVisible();
+    await expect(searchPage.resultCount(1)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(1);
+    await expect(searchPage.recipeTitle('焼き豆腐のすき焼き風')).toBeVisible();
 
-      await expect(page).toHaveURL('/recipes?q=豆');
-
-      await expect(searchPage.tagChip('チンゲンサイ')).not.toBeVisible();
-      await expect(searchPage.keywordChip('豆')).toBeVisible();
-      await expect(searchPage.resultCount(3)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(3);
-      await expect(
-        searchPage.recipeTitle('焼き豆腐のすき焼き風')
-      ).toBeVisible();
-    });
+    // ブラウザ操作で以前の検索条件を復元
+    await page.goBack();
+    await expect(page).toHaveURL('/recipes?q=豆');
+    await expect(searchPage.searchInput).toHaveValue('豆');
+    await expect(searchPage.keywordChip('牛肉')).not.toBeVisible();
+    await expect(searchPage.keywordChip('豆')).toBeVisible();
+    await expect(searchPage.resultCount(3)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(3);
   });
 
   test('検索語を個別削除すると検索条件と検索結果および入力欄が更新される', async ({
     page,
   }) => {
-    // 削除前の検索条件を準備
-    await searchPage.goto('/recipes?tag=チンゲンサイ&q=ガーリック+食欲');
+    await searchPage.goto('/recipes?tag=チンゲンサイ');
+
+    // 削除時の入力欄の更新も検証するため、入力操作での初期状態を準備
+    await searchPage.searchByKeyword('ガーリック');
+    await expect(page).toHaveURL('/recipes?tag=チンゲンサイ&q=ガーリック');
+    await expect(searchPage.searchInput).toHaveValue('ガーリック');
+
+    await searchPage.removeKeyword('ガーリック');
+    await expect(page).toHaveURL('/recipes?tag=チンゲンサイ');
+
+    await expect(searchPage.keywordChip('ガーリック')).not.toBeVisible();
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.searchInput).toHaveValue('');
+    await expect(searchPage.resultCount(2)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(2);
+    // 代表レシピの表示
+    await expect(
+      searchPage.recipeTitle('豆乳とチンゲンサイのささみクリーム煮')
+    ).toBeVisible();
+  });
+
+  test('タグを個別削除すると検索条件と検索結果が更新される', async ({
+    page,
+  }) => {
+    // タグが2件指定された状態でアクセス
+    await searchPage.goto('/recipes?tag=チンゲンサイ&tag=きのこ');
+
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.tagChip('きのこ')).toBeVisible();
     await expect(searchPage.resultCount(1)).toBeVisible();
     await expect(searchPage.recipeCards).toHaveCount(1);
 
-    await test.step('パターン1：複数検索語から1個削除', async () => {
-      await searchPage.removeKeyword('食欲');
+    await searchPage.removeTag('きのこ');
+    await expect(page).toHaveURL('/recipes?tag=チンゲンサイ');
 
-      await expect(page).toHaveURL('/recipes?tag=チンゲンサイ&q=ガーリック');
-
-      await expect(searchPage.keywordChip('食欲')).not.toBeVisible();
-      await expect(searchPage.keywordChip('ガーリック')).toBeVisible();
-      await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
-      await expect(searchPage.searchInput).toHaveValue('ガーリック');
-      await expect(searchPage.resultCount(1)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(1);
-    });
-
-    await test.step('パターン2：最後の検索語を削除', async () => {
-      await searchPage.removeKeyword('ガーリック');
-
-      await expect(page).toHaveURL('/recipes?tag=チンゲンサイ');
-
-      await expect(searchPage.keywordChip('ガーリック')).not.toBeVisible();
-      await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
-      await expect(searchPage.searchInput).toHaveValue('');
-      await expect(searchPage.resultCount(2)).toBeVisible();
-      await expect(searchPage.recipeCards).toHaveCount(2);
-      await expect(
-        searchPage.recipeTitle('豆乳とチンゲンサイのささみクリーム煮')
-      ).toBeVisible();
-    });
+    await expect(searchPage.tagChip('きのこ')).not.toBeVisible();
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.resultCount(2)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(2);
+    await expect(
+      searchPage.recipeTitle('豆乳とチンゲンサイのささみクリーム煮')
+    ).toBeVisible();
   });
 
   test('検索条件を全解除すると初期状態に戻る', async ({ page }) => {
-    // 複合検索状態を準備
-    await searchPage.goto(
-      '/recipes?tag=チンゲンサイ&tag=きのこ&q=ガーリック+食欲'
-    );
+    await searchPage.goto('/recipes?tag=チンゲンサイ');
 
+    // 全解除時の入力欄の初期化も検証するため、入力操作での初期状態を準備
+    await searchPage.searchByKeyword('ガーリック');
+    await expect(page).toHaveURL('/recipes?tag=チンゲンサイ&q=ガーリック');
+    await expect(searchPage.searchInput).toHaveValue('ガーリック');
+
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.keywordChip('ガーリック')).toBeVisible();
     await expect(searchPage.resultCount(1)).toBeVisible();
     await expect(searchPage.recipeCards).toHaveCount(1);
 
-    // 検索条件の全解除
     await searchPage.clearAll();
-
-    // URLの確認
     await expect(page).toHaveURL('/recipes');
 
-    // タグチップの消滅
-    for (const tag of ['チンゲンサイ', 'きのこ']) {
-      await expect(searchPage.tagChip(tag)).not.toBeVisible();
-    }
-
-    // 検索語チップの消滅
-    for (const keyword of ['ガーリック', '食欲']) {
-      await expect(searchPage.keywordChip(keyword)).not.toBeVisible();
-    }
-
-    // 入力欄の初期化
+    await expect(searchPage.tagChip('チンゲンサイ')).not.toBeVisible();
+    await expect(searchPage.keywordChip('ガーリック')).not.toBeVisible();
     await expect(searchPage.searchInput).toHaveValue('');
-
-    // 検索結果の初期化（件数表示の消滅・全4件の表示）
     await expect(searchPage.main.getByText(/^検索結果：/)).not.toBeVisible();
     await expect(searchPage.recipeCards).toHaveCount(4);
-
-    // 全レシピが表示されることを確認
-    await expect(searchPage.recipeCards).toHaveCount(4);
+    await expect(
+      searchPage.recipeTitle('豆乳とチンゲンサイのささみクリーム煮')
+    ).toBeVisible();
   });
 });

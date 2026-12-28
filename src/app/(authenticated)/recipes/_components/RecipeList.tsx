@@ -26,7 +26,7 @@ export const RecipeList = ({ recipes }: Props) => {
                   <ul className="mb-1 flex flex-wrap gap-2">
                     {recipe.tags.map((tag: string) => (
                       <li key={tag}>
-                        <RecipeTag keyword={tag} />
+                        <RecipeTag tag={tag} />
                       </li>
                     ))}
                   </ul>

@@ -26,7 +26,7 @@ export class RecipeSearchPage {
   // タグ検索
   async searchByTag(tag: string) {
     await this.navigation
-      .getByRole('link', { name: `# ${tag}`, exact: true })
+      .getByRole('link', { name: `タグ ${tag}で検索`, exact: true })
       .click();
   }
 
@@ -38,12 +38,18 @@ export class RecipeSearchPage {
 
   // タグチップを取得
   tagChip(tag: string) {
-    return this.main.getByText(`# ${tag}×`, { exact: true });
+    return this.main.getByRole('button', {
+      name: `タグ ${tag}を削除`,
+      exact: true,
+    });
   }
 
   // 検索語チップを取得
   keywordChip(keyword: string) {
-    return this.main.getByText(`${keyword}×`, { exact: true });
+    return this.main.getByRole('button', {
+      name: `検索語 ${keyword}を削除`,
+      exact: true,
+    });
   }
 
   // レシピタイトルを取得
