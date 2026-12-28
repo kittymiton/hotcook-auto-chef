@@ -141,6 +141,29 @@ test.describe('RecipeList', () => {
     ).toBeVisible();
   });
 
+  test('タグを個別削除すると検索条件と検索結果が更新される', async ({
+    page,
+  }) => {
+    // タグが2件指定された状態でアクセス
+    await searchPage.goto('/recipes?tag=チンゲンサイ&tag=きのこ');
+
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.tagChip('きのこ')).toBeVisible();
+    await expect(searchPage.resultCount(1)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(1);
+
+    await searchPage.removeTag('きのこ');
+    await expect(page).toHaveURL('/recipes?tag=チンゲンサイ');
+
+    await expect(searchPage.tagChip('きのこ')).not.toBeVisible();
+    await expect(searchPage.tagChip('チンゲンサイ')).toBeVisible();
+    await expect(searchPage.resultCount(2)).toBeVisible();
+    await expect(searchPage.recipeCards).toHaveCount(2);
+    await expect(
+      searchPage.recipeTitle('豆乳とチンゲンサイのささみクリーム煮')
+    ).toBeVisible();
+  });
+
   test('検索条件を全解除すると初期状態に戻る', async ({ page }) => {
     await searchPage.goto('/recipes?tag=チンゲンサイ');
 

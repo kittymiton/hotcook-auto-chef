@@ -1,14 +1,17 @@
-// 空文字・空白のみのタグを除外（有効なタグの前後の空白は保持）
 export const normalizeSearchTags = (tags: string[]) =>
-  tags.filter((tag) => tag.trim());
+  tags.map((tag) => tag.trim()).filter(Boolean);
 
-// 前後の空白を除去し空文字・空白のみの場合は空配列を返す
 export const normalizeSearchQuery = (query: string) =>
   query.trim().split(/\s+/).filter(Boolean);
 
 export const removeSearchTag = (currentParams: string, removeTag: string) => {
   const params = new URLSearchParams(currentParams);
-  params.delete('tag', removeTag);
+  const selectedTags = normalizeSearchTags(params.getAll('tag'));
+  const remainingTags = selectedTags.filter((tag) => tag !== removeTag);
+  params.delete('tag');
+  remainingTags.forEach((tag) => {
+    params.append('tag', tag);
+  });
   return params.toString();
 };
 

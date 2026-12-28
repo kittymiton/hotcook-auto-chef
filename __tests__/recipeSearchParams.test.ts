@@ -10,7 +10,7 @@ import {
 describe('normalizeSearchTags', () => {
   it('前後の空白を整え、空白だけのタグを取り除く', () => {
     expect(normalizeSearchTags(['  和食  ', '   ', '', '時短'])).toEqual([
-      '  和食  ',
+      '和食',
       '時短',
     ]);
   });
@@ -32,7 +32,7 @@ describe('normalizeSearchQuery', () => {
 
 describe('removeSearchTag', () => {
   it('2つのタグから1つだけ削除し、もう1つは残す', () => {
-    const nextParams = removeSearchTag('tag=和食&tag=時短', '和食');
+    const nextParams = removeSearchTag('tag= 和食　&tag=時短', '和食');
     const params = new URLSearchParams(nextParams);
     expect(params.getAll('tag')).toEqual(['時短']);
   });
