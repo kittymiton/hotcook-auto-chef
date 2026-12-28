@@ -96,7 +96,7 @@ export default function RecipesPage() {
   // リンク先URLを作成
   const getSearchTagUrl = (tag: string) => addSearchTag(currentParams, tag);
 
-  // 検索バーの入力を検索条件に追加
+  // 検索バーの入力を検索条件に上書き
   const handleSearchSubmit = () => {
     const nextParams = updateSearchQuery(currentParams, search);
     const params = new URLSearchParams(nextParams);
